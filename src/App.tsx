@@ -1,4 +1,5 @@
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
+import { motion } from "motion/react";
 // Configured for seamless GitHub Actions auto-deployment to GitHub Pages - Sync Trigger V4
 import { 
   FileText, 
@@ -45,7 +46,14 @@ export default function App() {
     const saved = localStorage.getItem("sunil_portfolio_data");
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (parsed.personalInfo && (parsed.personalInfo.name === "Sunil Kumar Yadav" || parsed.personalInfo.title?.includes("Frontend Developer"))) {
+          parsed.personalInfo.name = "Sunil";
+          parsed.personalInfo.title = "Full Stack Developer.";
+          parsed.personalInfo.expertise = "Full Stack Developer";
+          localStorage.setItem("sunil_portfolio_data", JSON.stringify(parsed));
+        }
+        return parsed;
       } catch (e) {
         console.error("Failed to parse portfolio data, loading default", e);
       }
@@ -433,13 +441,20 @@ export default function App() {
             )}
           </div>
 
-          <div className="space-y-2 max-w-2xl mx-auto">
-            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-              Hi, I'm <span className="text-[#00aaff] font-black">{data.personalInfo.name}</span>
+          <div className="space-y-3 max-w-3xl mx-auto">
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-none">
+              <span className="text-slate-100 dark:text-zinc-100">Hi, I am </span>
+              <span className="text-[#00aaff] font-black">{data.personalInfo.name}</span>,
+              <br className="hidden sm:block" />
+              <motion.span 
+                initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
+                className="inline-block mt-2 bg-gradient-to-r from-[#00aaff] to-[#00ffcc] bg-clip-text text-transparent font-black leading-tight drop-shadow-[0_0_20px_rgba(0,170,255,0.2)]"
+              >
+                {data.personalInfo.title}
+              </motion.span>
             </h1>
-            <p className="title text-lg md:text-xl font-medium opacity-80 max-w-3xl mx-auto uppercase tracking-wide text-[#b3b3b3] dark:text-[#cccccc] light-mode:text-slate-600">
-              {data.personalInfo.title}
-            </p>
           </div>
 
           {/* Highlight features cards */}

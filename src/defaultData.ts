@@ -2,10 +2,10 @@ import { PortfolioData } from "./types";
 
 export const initialPortfolioData: PortfolioData = {
   personalInfo: {
-    name: "Sunil Kumar Yadav",
-    title: "Frontend Developer | Tech Explorer | Online Services",
+    name: "Sunil",
+    title: "Full Stack Developer.",
     location: "Bhadohi, India",
-    expertise: "Frontend Developer",
+    expertise: "Full Stack Developer",
     email: "ksurajyadav93@gmail.com",
     phone: "6393869405",
     profileImg: "https://image2url.com/r2/default/images/1772735325942-fe87fa88-c681-4c4a-8fe0-a07629e3f2ed.webp",
