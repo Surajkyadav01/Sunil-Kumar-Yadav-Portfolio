@@ -35,6 +35,29 @@ import { PortfolioData, ProjectItem, SkillItem, ToolItem } from "./types";
 import { initialPortfolioData } from "./defaultData";
 import { ToolsAquarium } from "./components/ToolsAquarium";
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+    }
+  }
+};
+
+const wordVariants = {
+  hidden: { opacity: 0, y: 20, filter: "blur(6px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.6,
+      ease: "easeOut"
+    }
+  }
+};
+
 export default function App() {
   // Theme State (sunny default)
   const [isLightMode, setIsLightMode] = useState<boolean>(() => {
@@ -47,10 +70,60 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        let shouldPersist = false;
         if (parsed.personalInfo && (parsed.personalInfo.name === "Sunil Kumar Yadav" || parsed.personalInfo.title?.includes("Frontend Developer"))) {
           parsed.personalInfo.name = "Sunil";
           parsed.personalInfo.title = "Full Stack Developer.";
           parsed.personalInfo.expertise = "Full Stack Developer";
+          shouldPersist = true;
+        }
+        const expenseFlowMigrationKey = "expenseflow_project_added_v1";
+        if (!localStorage.getItem(expenseFlowMigrationKey) && Array.isArray(parsed.projects)) {
+          const alreadyExists = parsed.projects.some(
+            (proj: ProjectItem) =>
+              proj.title?.toLowerCase().includes("expenseflow") ||
+              proj.link?.toLowerCase().includes("expenseflow-red.vercel.app")
+          );
+          if (!alreadyExists) {
+            parsed.projects.push({
+              id: "proj-expenseflow",
+              title: "ExpenseFlow",
+              link: "https://expenseflow-red.vercel.app/",
+              description: "A full-stack personal finance tracker built with React, TypeScript, Supabase, Tailwind CSS, and AI Integration."
+            });
+            shouldPersist = true;
+          }
+          localStorage.setItem(expenseFlowMigrationKey, "true");
+        }
+        const toolsMigrationKey = "tools_vscode_supabase_added_v1";
+        if (!localStorage.getItem(toolsMigrationKey) && Array.isArray(parsed.tools)) {
+          const newTools: ToolItem[] = [
+            {
+              id: "vscode",
+              name: "VS Code",
+              logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+            },
+            {
+              id: "supabase",
+              name: "Supabase",
+              logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
+            }
+          ];
+          newTools.forEach((tool) => {
+            const exists = parsed.tools.some(
+              (existing: ToolItem) =>
+                existing.id === tool.id ||
+                existing.name?.toLowerCase().replace(/\s+/g, "") ===
+                  tool.name.toLowerCase().replace(/\s+/g, "")
+            );
+            if (!exists) {
+              parsed.tools.push(tool);
+              shouldPersist = true;
+            }
+          });
+          localStorage.setItem(toolsMigrationKey, "true");
+        }
+        if (shouldPersist) {
           localStorage.setItem("sunil_portfolio_data", JSON.stringify(parsed));
         }
         return parsed;
@@ -441,21 +514,56 @@ export default function App() {
             )}
           </div>
 
-          <div className="space-y-3 max-w-3xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-none">
-              <span className="text-slate-100 dark:text-zinc-100">Hi, I am </span>
-              <span className="text-[#00aaff] font-black">{data.personalInfo.name}</span>,
-              <br className="hidden sm:block" />
-              <motion.span 
-                initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
-                className="inline-block mt-2 bg-gradient-to-r from-[#00aaff] to-[#00ffcc] bg-clip-text text-transparent font-black leading-tight drop-shadow-[0_0_20px_rgba(0,170,255,0.2)]"
-              >
-                {data.personalInfo.title}
-              </motion.span>
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-4 max-w-3xl mx-auto text-center"
+          >
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-none flex flex-col items-center gap-y-3">
+              {/* Line 1: Hi */}
+              <div className="overflow-hidden py-1">
+                <motion.span
+                  variants={wordVariants}
+                  className="text-slate-100 dark:text-zinc-100 inline-block font-extrabold text-3xl md:text-5xl"
+                >
+                  Hi,
+                </motion.span>
+              </div>
+              
+              {/* Line 2: I am Sunil */}
+              <div className="flex flex-wrap justify-center gap-x-2 overflow-hidden py-1">
+                {["I", "am"].map((word, i) => (
+                  <motion.span
+                    key={`line2-${i}`}
+                    variants={wordVariants}
+                    className="text-slate-100 dark:text-zinc-100 inline-block"
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+                <motion.span
+                  variants={wordVariants}
+                  className="text-[#00aaff] font-black inline-block"
+                >
+                  {data.personalInfo.name}
+                </motion.span>
+              </div>
+
+              {/* Line 3: Full Stack Developer. */}
+              <div className="flex flex-wrap justify-center gap-x-3 overflow-hidden py-2 mt-2">
+                {data.personalInfo.title.split(" ").map((word, i) => (
+                  <motion.span
+                    key={`line3-${i}`}
+                    variants={wordVariants}
+                    className="inline-block bg-gradient-to-r from-[#00aaff] to-[#00ffcc] bg-clip-text text-transparent font-black leading-tight drop-shadow-[0_0_20px_rgba(0,170,255,0.2)]"
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+              </div>
             </h1>
-          </div>
+          </motion.div>
 
           {/* Highlight features cards */}
           <div className="info flex flex-wrap justify-center gap-6 mt-8">
