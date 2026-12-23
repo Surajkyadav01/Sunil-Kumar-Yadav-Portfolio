@@ -62,6 +62,16 @@ export const initialPortfolioData: PortfolioData = {
       id: "canva",
       name: "Canva",
       logo: "https://i.imgur.com/yNFZx4A.png"
+    },
+    {
+      id: "vscode",
+      name: "VS Code",
+      logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+    },
+    {
+      id: "supabase",
+      name: "Supabase",
+      logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
     }
   ],
   certificates: [
@@ -105,6 +115,12 @@ export const initialPortfolioData: PortfolioData = {
       title: "Weather App",
       link: "https://surajkyadav01.github.io/Weather-App/",
       description: "Weather checking app using API and JavaScript."
+    },
+    {
+      id: "proj-expenseflow",
+      title: "ExpenseFlow",
+      link: "https://expenseflow-red.vercel.app/",
+      description: "A full-stack personal finance tracker built with React, TypeScript, Supabase, Tailwind CSS, and AI Integration."
     }
   ],
   hobbies: [
